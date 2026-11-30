@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 
-const SHEET_ID = process.env.REACT_APP_GOOGLE_SHEET_ID;
+const SHEET_ID = '1pXh3KriF1L5yaB8K2ERCe9Kw5i6vOwm1y_3bh_Ocfaw';
 
 export type PriceRow = {
     date: string;
