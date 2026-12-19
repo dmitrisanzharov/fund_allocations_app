@@ -134,21 +134,27 @@ function App() {
 	}, [vaneck, globalSelect, vanguard, lgEuro, wisdomTreEu, invescoEu, ishareEuSelect, ishareEuBank, ishareUk]);
 
 	const oldestLatestAvailableDate = useMemo(() => {
-		const dates = funds
-			.map((fund) => fund.latestAvailableDate)
-			.filter((date): date is string => date !== null);
+		const dates = funds.map((fund) => fund.latestAvailableDate).filter((date): date is string => date !== null);
 
-		return dates.length === 0
-			? null
-			: dates.reduce((oldest, date) => (dayjs(date).isBefore(dayjs(oldest)) ? date : oldest));
+		return dates.length === 0 ? null : dates.reduce((oldest, date) => (dayjs(date).isBefore(dayjs(oldest)) ? date : oldest));
 	}, [funds]);
 
 	const priceDataAgeDays = useMemo(
-		() =>
-			oldestLatestAvailableDate
-				? dayjs().startOf("day").diff(dayjs(oldestLatestAvailableDate).startOf("day"), "day")
-				: null,
+		() => (oldestLatestAvailableDate ? dayjs().startOf("day").diff(dayjs(oldestLatestAvailableDate).startOf("day"), "day") : null),
 		[oldestLatestAvailableDate],
+	);
+
+	const oldestValueUpdateDate = useMemo(() => {
+		const dates = funds
+			.map((fund) => dayjs(fund.lastValueUpdateDate, "DD/MM/YYYY"))
+			.filter((date) => date.isValid());
+
+		return dates.length === 0 ? null : dates.reduce((oldest, date) => (date.isBefore(oldest) ? date : oldest));
+	}, [funds]);
+
+	const valueDataAgeDays = useMemo(
+		() => (oldestValueUpdateDate ? dayjs().startOf("day").diff(oldestValueUpdateDate.startOf("day"), "day") : null),
+		[oldestValueUpdateDate],
 	);
 
 	// most recent date for which every fund has data, i.e. the lowest of each fund's latestAvailableDate
@@ -215,10 +221,27 @@ function App() {
 
 	return (
 		<Box sx={{ p: 4, width: "100%", boxSizing: "border-box", overflowX: "hidden" }}>
-			<Typography>
+			<Typography
+				sx={(theme) => ({
+					backgroundColor: Number(priceDataAgeDays) >= 14 ? theme.palette.warning.main : "transparent",
+					mb: 2,
+					display: "inline-block",
+					width: "fit-content",
+				})}
+			>
 				Funds Price Data age (from Investing.com): {priceDataAgeDays ?? "n/a"}
 			</Typography>
-			<Typography>Funds Value age (from Degiro): {1}</Typography>
+
+			<Typography
+				sx={(theme) => ({
+					backgroundColor: Number(valueDataAgeDays) >= 14 ? theme.palette.warning.main : "transparent",
+					display: "inline-block",
+					width: "fit-content",
+				})}
+			>
+				Funds Value age (from Degiro): {valueDataAgeDays ?? "n/a"}
+			</Typography>
+
 			<Divider sx={{ mb: 4, mt: 4 }} />
 
 			<Box sx={{ mb: 4 }}>
@@ -317,6 +340,8 @@ function App() {
 				analysisYears={analysisYears}
 				oldestLatestAvailableDate={oldestLatestAvailableDate}
 				priceDataAgeDays={priceDataAgeDays}
+				oldestValueUpdateDate={oldestValueUpdateDate}
+				valueUpdateDaysOld={valueDataAgeDays}
 			/>
 		</Box>
 	);

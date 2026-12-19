@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import chroma from 'chroma-js';
 import {
@@ -527,6 +527,8 @@ interface FundSummaryTableProps {
     analysisYears: string;
     oldestLatestAvailableDate: string | null;
     priceDataAgeDays: number | null;
+    oldestValueUpdateDate: Dayjs | null;
+    valueUpdateDaysOld: number | null;
 }
 
 const BASED_ON_PERIOD_COLUMN_IDS = ['currentAllocation', 'allocationDifference', 'valueToAdd'];
@@ -535,7 +537,9 @@ export function FundSummaryTable({
     funds,
     analysisYears,
     oldestLatestAvailableDate,
-    priceDataAgeDays
+    priceDataAgeDays,
+    oldestValueUpdateDate,
+    valueUpdateDaysOld
 }: FundSummaryTableProps) {
     const [valueOverrides, setValueOverrides] = useState<Record<string, number>>({});
     const [editingFundId, setEditingFundId] = useState<string | null>(null);
@@ -605,14 +609,6 @@ export function FundSummaryTable({
     allocationAmountRef.current = allocationAmountNumber;
     const addMoneyAmountsRef = useRef(addMoneyAmounts);
     addMoneyAmountsRef.current = addMoneyAmounts;
-
-    const oldestValueUpdateDate = useMemo(() => {
-        const dates = funds
-            .map((fund) => dayjs(fund.lastValueUpdateDate, 'DD/MM/YYYY'))
-            .filter((date) => date.isValid());
-
-        return dates.length === 0 ? null : dates.reduce((oldest, date) => (date.isBefore(oldest) ? date : oldest));
-    }, [funds]);
 
     const isValueUpdateOutOfSync = useMemo(() => {
         const dates = funds
@@ -1419,10 +1415,6 @@ export function FundSummaryTable({
                                             : HIGHLIGHTED_HEADER_BACKGROUNDS[header.column.id];
                                     const isAddMoney = header.column.id === 'addMoney';
                                     const headerLabelTooltip = HEADER_LABEL_TOOLTIPS[header.column.id];
-                                    const valueUpdateDaysOld =
-                                        isValue && oldestValueUpdateDate
-                                            ? dayjs().startOf('day').diff(oldestValueUpdateDate.startOf('day'), 'day')
-                                            : null;
                                     const canSort = header.column.id === 'fundScore' && header.column.getCanSort();
                                     const sortDirection = header.column.getIsSorted();
 
