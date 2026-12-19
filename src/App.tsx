@@ -145,17 +145,12 @@ function App() {
 	);
 
 	const oldestValueUpdateDate = useMemo(() => {
-		const dates = funds
-			.map((fund) => dayjs(fund.lastValueUpdateDate, "DD/MM/YYYY"))
-			.filter((date) => date.isValid());
+		const dates = funds.map((fund) => dayjs(fund.lastValueUpdateDate, "DD/MM/YYYY")).filter((date) => date.isValid());
 
 		return dates.length === 0 ? null : dates.reduce((oldest, date) => (date.isBefore(oldest) ? date : oldest));
 	}, [funds]);
 
-	const valueDataAgeDays = useMemo(
-		() => (oldestValueUpdateDate ? dayjs().startOf("day").diff(oldestValueUpdateDate.startOf("day"), "day") : null),
-		[oldestValueUpdateDate],
-	);
+	const valueDataAgeDays = useMemo(() => (oldestValueUpdateDate ? dayjs().startOf("day").diff(oldestValueUpdateDate.startOf("day"), "day") : null), [oldestValueUpdateDate]);
 
 	// most recent date for which every fund has data, i.e. the lowest of each fund's latestAvailableDate
 	const maxSelectableDate = useMemo(() => {
@@ -231,6 +226,8 @@ function App() {
 			>
 				Funds Price Data age (from Investing.com): {priceDataAgeDays ?? "n/a"}
 			</Typography>
+
+			<br />
 
 			<Typography
 				sx={(theme) => ({
