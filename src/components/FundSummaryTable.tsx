@@ -525,11 +525,18 @@ const baseColumns = [
 interface FundSummaryTableProps {
     funds: FundRow[];
     analysisYears: string;
+    oldestLatestAvailableDate: string | null;
+    priceDataAgeDays: number | null;
 }
 
 const BASED_ON_PERIOD_COLUMN_IDS = ['currentAllocation', 'allocationDifference', 'valueToAdd'];
 
-export function FundSummaryTable({ funds, analysisYears }: FundSummaryTableProps) {
+export function FundSummaryTable({
+    funds,
+    analysisYears,
+    oldestLatestAvailableDate,
+    priceDataAgeDays
+}: FundSummaryTableProps) {
     const [valueOverrides, setValueOverrides] = useState<Record<string, number>>({});
     const [editingFundId, setEditingFundId] = useState<string | null>(null);
     const [allocationInputAmount, setAllocationInputAmount] = useState('');
@@ -598,14 +605,6 @@ export function FundSummaryTable({ funds, analysisYears }: FundSummaryTableProps
     allocationAmountRef.current = allocationAmountNumber;
     const addMoneyAmountsRef = useRef(addMoneyAmounts);
     addMoneyAmountsRef.current = addMoneyAmounts;
-
-    const oldestLatestAvailableDate = useMemo(() => {
-        const dates = funds.map((fund) => fund.latestAvailableDate).filter((date): date is string => date !== null);
-
-        return dates.length === 0
-            ? null
-            : dates.reduce((oldest, date) => (dayjs(date).isBefore(dayjs(oldest)) ? date : oldest));
-    }, [funds]);
 
     const oldestValueUpdateDate = useMemo(() => {
         const dates = funds
@@ -1172,12 +1171,6 @@ export function FundSummaryTable({ funds, analysisYears }: FundSummaryTableProps
                                 const isValue = header.column.id === 'value';
                                 const isAddMoney = header.column.id === 'addMoney';
                                 const isLatestAvailableDate = header.column.id === 'latestAvailableDate';
-                                const priceDataAgeDays =
-                                    isLatestAvailableDate && oldestLatestAvailableDate
-                                        ? dayjs()
-                                              .startOf('day')
-                                              .diff(dayjs(oldestLatestAvailableDate).startOf('day'), 'day')
-                                        : null;
                                 const dividendAmountQuarter = QUARTER_DIVIDEND_AMOUNT_COLUMN_QUARTERS[header.column.id];
                                 const isQuarterDividendAmount = dividendAmountQuarter !== undefined;
                                 const dividendPercentQuarter =
